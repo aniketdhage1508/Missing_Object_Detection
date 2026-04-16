@@ -1,0 +1,206 @@
+
+╔════════════════════════════════════════════════════════════════════════════════╗
+║        TRAINING LOGS EXPLANATION & PARAMETER GUIDE FOR YOLOv11                 ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+📋 UNDERSTANDING TRAINING LOGS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Each epoch shows:
+  • train/loss:     Loss on training data (should DECREASE over epochs)
+  • val/loss:       Loss on validation data (should DECREASE)
+  • metrics/mAP50:  Mean Average Precision @ 50% IoU (should INCREASE)
+  • metrics/mAP50-95: mAP across IoU range 0.5-0.95 (most important)
+  • metrics/precision: True positives / (True positives + False positives)
+  • metrics/recall: True positives / (True positives + False negatives)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ SIGNS OF GOOD TRAINING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. LOSS DECREASES:
+   - train/loss starts high, gradually decreases
+   - val/loss follows similar trend
+   - Cross-entropy loss typically ranges 0.1-3.0
+
+2. mAP INCREASES:
+   - metrics/mAP50-95 should increase toward 0.5-0.9
+   - Higher is better (0.9+ is excellent for this task)
+   - Even small increases per epoch indicate learning
+
+3. PRECISION & RECALL BALANCE:
+   - Both metrics should increase (or stay high)
+   - Ideal: Precision > 0.8, Recall > 0.7
+   - High precision = fewer false positives
+   - High recall = catches more objects
+
+4. VALIDATION PERFORMANCE:
+   - val/loss stays close to train/loss (not too far above)
+   - Large gap = overfitting (model memorizes training data)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⚠️  SIGNS OF PROBLEMS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. LOSS NOT DECREASING:
+   - Problem: Learning rate too low or data quality issues
+   - Solution: Check data > Increase epochs > Adjust learning rate
+
+2. val/loss >> train/loss (Wide gap):
+   - Problem: Overfitting (learning noise, not patterns)
+   - Solution: Use augmentation > Reduce model complexity > Add dropout
+
+3. mAP Not Increasing:
+   - Problem: Model not learning
+   - Solution: Check data format > Check if classes are correct > More epochs
+
+4. Sudden Spike in Loss:
+   - Problem: Learning rate too high
+   - Solution: Reduce lr0 to 0.005 and retrain
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎛️  KEY PARAMETERS EXPLAINED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PARAMETER          CURRENT VALUE    TYPICAL RANGE    EXPLANATION
+─────────────────────────────────────────────────────────────────────────────────
+
+imgsz              416 (CPU)        320-640         Input image size. Smaller = 
+                   640 (GPU)                         faster but less accurate.
+
+batch              4-16             1-128           Images per iteration. Larger
+                                                    = better quality, more memory.
+
+epochs             30 (CPU)         10-100          Full passes through data.
+                   50 (GPU)                         More = better, slower.
+
+patience           10               5-20            Early stopping: stop if val_loss
+                                                    doesn't improve for N epochs.
+
+lr0                0.01             0.001-0.1       Initial learning rate. Controls
+                                                    how much weights change.
+
+momentum           0.937            0.7-0.99        Smooths learning direction.
+                                                    Higher = more stable.
+
+weight_decay       0.0005           0.0-0.001       L2 regularization (prevents
+                                                    overfitting).
+
+warmup_epochs      2-3              1-5             Gradually increase learning
+                                                    rate to avoid instability.
+
+box                7.5              5.0-10.0        Weight for bounding box loss.
+                                                    Higher = focus on locations.
+
+cls                0.5              0.3-1.0         Weight for classification loss.
+                                                    Higher = focus on class labels.
+
+mosaic             1.0              0.0-1.0         Mosaic augmentation probability.
+                                                    Improves detection of difficult
+                                                    objects.
+
+mixup              0.0              0.0-1.0         Blend random images. Good for
+                                                    regularization (disabled by
+                                                    default).
+
+fliplr             0.5              0.0-1.0         Random left-right flip prob.
+                                                    Good for shelf detection.
+
+hsv_h/s/v          0.015/0.7/0.4    Varies          Hue/Saturation/Value shifts.
+                                                    Helps with lighting variation.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📊 EXPECTED PERFORMANCE METRICS FOR THIS TASK
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Metric              Poor (<)       Good (>)       Excellent (>)
+────────────────────────────────────────────────────────────────
+mAP@50-95           0.3            0.5            0.7
+Precision           0.5            0.75           0.85
+Recall              0.5            0.75           0.85
+train/loss          5.0            1.0            0.5
+val/loss            5.0            1.0            0.5
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🚀 IMPROVING TRAINING PERFORMANCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. BETTER DATA:
+   ✓ Use augmented dataset (5x more images)
+   ✓ Ensure labels are accurate
+   ✓ Balance classes (equal samples per class)
+   ✓ Increase dataset diversity
+
+2. LARGER MODEL:
+   ✓ Switch from nano (11M params) → small (25M) → medium (75M)
+   ✓ Larger models = better accuracy but slower training
+
+3. BETTER HYPERPARAMETERS:
+   ✓ Increase epochs (50→100)
+   ✓ Decrease learning rate (lr0=0.001)
+   ✓ Increase image size (416→512 or 640)
+   ✓ Use higher batch size if GPU allows
+
+4. AUGMENTATION:
+   ✓ Already enabled with albumentations in augment.py
+   ✓ Mosaic, mixup, color augmentation help
+
+5. TRAINING TRICKS:
+   ✓ Train longer (set patience higher)
+   ✓ Use GPU instead of CPU (100x faster)
+   ✓ Fine-tune from better pretrained weights
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📈 LOSS COMPONENTS BREAKDOWN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+YOLOv11 loss = box_loss + cls_loss + dfl_loss
+
+• box_loss:    Bounding box position/size accuracy (L2/Giou)
+               - Should decrease from ~10 to ~0.5
+               - Controls WHERE objects are detected
+
+• cls_loss:    Classification accuracy (confidence for each class)
+               - Should decrease from ~5 to ~0.1
+               - Controls WHAT class is detected
+
+• dfl_loss:    Distribution focal loss (corner/edge accuracy)
+               - Modern YOLO uses this for better precision
+               - Typically ~0.3-1.0
+
+If box_loss >> cls_loss: Model struggles with localization
+If cls_loss >> box_loss: Model struggles with classification
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎯 NEXT STEPS AFTER TRAINING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. EVALUATE ON TEST SET:
+   python infer.py --source dataset/test/images
+
+2. CHECK PREDICTIONS:
+   - Look at results in runs/detect/train/val_batch*.jpg
+   - Verify bounding boxes are reasonable
+   - Check for false positives/negatives
+
+3. IF PERFORMANCE IS LOW:
+   - Train with larger model (nano → small)
+   - Train more epochs
+   - Use augmented dataset
+   - Improve data quality/labeling
+
+4. IF PERFORMANCE IS GOOD:
+   - Use best.pt for inference
+   - Fine-tune on domain-specific data
+   - Deploy to production
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+For more info: https://docs.ultralytics.com/modes/train/

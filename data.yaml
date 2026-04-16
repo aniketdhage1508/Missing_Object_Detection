@@ -1,0 +1,7 @@
+path: /Users/aniketdhage/Desktop/Major Project/Missing_Object_Detection_Simple/dataset
+train: /Users/aniketdhage/Desktop/Major Project/Missing_Object_Detection_Simple/dataset/train/images
+val: /Users/aniketdhage/Desktop/Major Project/Missing_Object_Detection_Simple/dataset/valid/images
+test: /Users/aniketdhage/Desktop/Major Project/Missing_Object_Detection_Simple/dataset/test/images
+nc: 1
+names:
+  0: emptySpaces
